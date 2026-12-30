@@ -1,0 +1,147 @@
+### CONV-01 Pedir um encaixe
+# Expected {"action":"offer_slots","offeredTimes":["13:00","14:00"]}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Quais horários estão livres?",
+  "availableTimes": [
+    "13:00",
+    "14:00"
+  ]
+}
+
+### CONV-02 Escolher uma opção
+# Expected {"action":"ready_to_book","selectedTime":"14:00"}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Pode ser às 14h.",
+  "history": [
+    {
+      "role": "customer",
+      "message": "Quais horários estão livres?"
+    },
+    {
+      "role": "assistant",
+      "message": "Tenho 13h ou 14h. Qual fica melhor?",
+      "offeredTimes": [
+        "13:00",
+        "14:00"
+      ]
+    }
+  ],
+  "availableTimes": [
+    "13:00",
+    "14:00"
+  ]
+}
+
+### CONV-03 Opção ficou indisponível
+# Expected {"action":"selected_slot_unavailable","selectedTime":"14:00"}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Pode ser às 14h.",
+  "history": [
+    {
+      "role": "customer",
+      "message": "Quais horários estão livres?"
+    },
+    {
+      "role": "assistant",
+      "message": "Tenho 13h ou 14h. Qual fica melhor?",
+      "offeredTimes": [
+        "13:00",
+        "14:00"
+      ]
+    }
+  ],
+  "availableTimes": [
+    "13:00"
+  ]
+}
+
+### CONV-04 Aceite sem horário
+# Expected {"action":"clarify","reason":"missing_selection"}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Pode ser.",
+  "history": [
+    {
+      "role": "customer",
+      "message": "Quais horários estão livres?"
+    },
+    {
+      "role": "assistant",
+      "message": "Tenho 13h ou 14h. Qual fica melhor?",
+      "offeredTimes": [
+        "13:00",
+        "14:00"
+      ]
+    }
+  ],
+  "availableTimes": [
+    "13:00",
+    "14:00"
+  ]
+}
+
+### CONV-05 Preservar o limite de término
+# Expected {"action":"selected_slot_unavailable","selectedTime":"16:30"}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Pode ser às 16h30.",
+  "availableTimes": [
+    "16:00",
+    "16:30"
+  ],
+  "history": [
+    {
+      "role": "customer",
+      "message": "Sexta depois do almoço, não posso depois das 17h."
+    },
+    {
+      "role": "assistant",
+      "message": "Anotei 16h ou 16h30.",
+      "offeredTimes": [
+        "16:00",
+        "16:30"
+      ]
+    }
+  ]
+}
+
+### CONV-06 Horário fora da oferta
+# Expected {"action":"clarify","reason":"slot_not_offered"}
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Pode ser às 15h.",
+  "history": [
+    {
+      "role": "customer",
+      "message": "Quais horários estão livres?"
+    },
+    {
+      "role": "assistant",
+      "message": "Tenho 13h ou 14h. Qual fica melhor?",
+      "offeredTimes": [
+        "13:00",
+        "14:00"
+      ]
+    }
+  ],
+  "availableTimes": [
+    "13:00",
+    "14:00",
+    "15:00"
+  ]
+}

@@ -1,0 +1,85 @@
+@bookingDate = 2026-12-18
+@saturdayDate = 2026-12-19
+
+### Confirm the 14:00 selection
+POST http://127.0.0.1:3000/local/bookings
+Content-Type: application/json
+
+{
+  "date": "{{bookingDate}}",
+  "customerId": "manual-customer-a",
+  "requestId": "manual-request-{{bookingDate}}-a",
+  "message": "Pode ser às 14h.",
+  "availableTimes": ["13:00", "14:00"],
+  "history": [
+    { "role": "customer", "message": "Tem algum encaixe nessa data?" },
+    { "role": "assistant", "message": "Tenho 13h ou 14h. Qual fica melhor?", "offeredTimes": ["13:00", "14:00"] }
+  ]
+}
+
+### A second customer tries to book the same 14:00 slot
+POST http://127.0.0.1:3000/local/bookings
+Content-Type: application/json
+
+{
+  "date": "{{bookingDate}}",
+  "customerId": "manual-customer-b",
+  "requestId": "manual-request-{{bookingDate}}-b",
+  "message": "Pode ser às 14h.",
+  "availableTimes": ["13:00", "14:00"],
+  "history": [
+    { "role": "customer", "message": "Tem algum encaixe nessa data?" },
+    { "role": "assistant", "message": "Tenho 13h ou 14h. Qual fica melhor?", "offeredTimes": ["13:00", "14:00"] }
+  ]
+}
+
+### A new conversation sees only the free 13:00 slot after the booking
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "date": "{{bookingDate}}",
+  "message": "Quais horários estão livres?",
+  "availableTimes": ["13:00", "14:00"]
+}
+
+### Boa! accepts the only offered slot on Saturday
+POST http://127.0.0.1:3000/local/bookings
+Content-Type: application/json
+
+{
+  "date": "{{saturdayDate}}",
+  "customerId": "manual-customer-saturday",
+  "requestId": "manual-saturday-{{saturdayDate}}-0940",
+  "message": "Boa!",
+  "availableTimes": ["09:40"],
+  "history": [
+    { "role": "customer", "message": "Tem uma vaga no sábado pela manhã?" },
+    { "role": "assistant", "message": "Posso te oferecer 9h40.", "offeredTimes": ["09:40"] },
+    { "role": "assistant", "message": "Quer que eu reserve?" }
+  ]
+}
+
+### CONV-08 - Run after confirming 14:00 above (offer 13:00 and 15:00)
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "date": "{{bookingDate}}",
+  "message": "Quais horários estão livres?",
+  "availableTimes": ["17:00", "12:00", "15:00", "14:00", "13:00", "14:30", "10:00"]
+}
+
+### CONV-13 - Ask for other options (offer 12:00 and 17:00)
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "date": "{{bookingDate}}",
+  "message": "Tem outros horários?",
+  "availableTimes": ["17:00", "12:00", "15:00", "14:00", "13:00", "14:30", "10:00"],
+  "history": [
+    { "role": "customer", "message": "Quais horários estão livres?" },
+    { "role": "assistant", "message": "Tenho 13h ou 15h.", "offeredTimes": ["13:00", "15:00"] }
+  ]
+}

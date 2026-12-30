@@ -1,0 +1,39 @@
+{
+  "name": "wpp-ai-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node --env-file-if-exists=.env dist/src/main.js",
+    "start:local": "npm start",
+    "smoke": "npm run build && node --test dist/src/smoke/app.smoke.js",
+    "smoke:live": "npm run build && node --env-file-if-exists=.env dist/src/smoke/app.smoke.js --live",
+    "eval:seed": "npm run build && node --test dist/evals/evaluators/seed.eval.js",
+    "eval:regression": "npm run build && node --test dist/evals/evaluators/regression.eval.js",
+    "eval": "npm run build && node --test dist/evals/evaluators/seed.eval.js dist/evals/evaluators/conversation.eval.js dist/evals/evaluators/conversation-tracing.eval.js dist/evals/evaluators/offer-acceptance.eval.js dist/evals/evaluators/slot-holds.eval.js",
+    "eval:holds": "npm run build && node --test dist/evals/evaluators/slot-holds.eval.js",
+    "eval:offers": "npm run build && node --test dist/evals/evaluators/offer-acceptance.eval.js",
+    "eval:offers:live": "npm run build && node --env-file-if-exists=.env dist/evals/evaluators/offer-acceptance.eval.js --live",
+    "eval:conversation:live": "npm run build && node --env-file-if-exists=.env --test dist/evals/evaluators/conversation-live.eval.js",
+    "eval:conversation:trace": "npm run build && node --env-file-if-exists=.env dist/evals/evaluators/conversation-live.eval.js --trace",
+    "eval:golden": "npm run build && node --env-file-if-exists=.env dist/evals/evaluators/golden-dataset.eval.js",
+    "eval:openai": "npm run build && node --env-file-if-exists=.env dist/src/cli/openai-slot-exclusion.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "langsmith": "^0.16.1",
+    "openai": "^7.74.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

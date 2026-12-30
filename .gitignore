@@ -1,0 +1,227 @@
+# =============================================================================
+# Environment variables and secrets
+# =============================================================================
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials/
+
+# =============================================================================
+# Node.js dependencies
+# =============================================================================
+
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.pnp.*
+
+# =============================================================================
+# TypeScript and build artifacts
+# =============================================================================
+
+dist/
+build/
+out/
+lib-cov/
+*.tsbuildinfo
+*.tsbuildinfo.*
+*.tgz
+
+# =============================================================================
+# Development tooling and caches
+# =============================================================================
+
+.cache/
+.eslintcache
+.prettier-cache/
+.turbo/
+.nx/cache/
+.parcel-cache/
+.swc/
+.vite/
+
+# =============================================================================
+# Testing and coverage
+# =============================================================================
+
+coverage/
+.nyc_output/
+.vitest/
+test-results/
+playwright-report/
+blob-report/
+junit.xml
+
+# =============================================================================
+# Logs and runtime
+# =============================================================================
+
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.pid.lock
+*.seed
+*.heapprofile
+*.heapsnapshot
+*.cpuprofile
+
+# =============================================================================
+# LangGraph, LangChain and LangSmith runtime
+# =============================================================================
+
+.langgraph_api/
+.langgraph/
+.langsmith/
+.langchain/
+checkpoints/
+traces/
+
+# =============================================================================
+# AI Evaluations
+# =============================================================================
+
+# Private evaluation datasets
+evals/datasets/private/
+evals/private/
+
+# Generated evaluation artifacts
+evals/results/
+evals/runs/
+evals/cache/
+evals/reports/
+
+# =============================================================================
+# Local data and vector storage
+# =============================================================================
+
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+.data/
+data/local/
+data/private/
+data/generated/
+vectorstore/
+
+# =============================================================================
+# Codex and multi-agent runtime
+# =============================================================================
+
+.team/runs/
+.team/cache/
+.team/tmp/
+
+.codex/history*
+.codex/sessions/
+.codex/log/
+.codex/logs/
+.codex/auth.json
+.codex/cache/
+.codex/tmp/
+
+# =============================================================================
+# Claude Code local settings
+# =============================================================================
+
+.claude/settings.local.json
+.claude/worktrees/
+
+# =============================================================================
+# Private documentation
+# =============================================================================
+
+/LEARNING.md
+/docs/validacao-piloto-*.md
+/docs/evals/evals-agendamento.xlsx
+/docs/evals/*-gold-00[12].sql
+/docs/evals/*-gold-002-follow-up.sql
+/docs/evals/~$*.xlsx
+/docs/evals/results/
+/docs/evals/runs/
+/docs/evals/traces/
+/docs/evals/private/
+/docs/evals/checkpoints/
+/.review-*/
+docs/private/
+docs/internal/
+docs/drafts/
+
+# =============================================================================
+# Docker and local infrastructure
+# =============================================================================
+
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+docker-data/
+volumes/
+
+# =============================================================================
+# Terraform
+# =============================================================================
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# =============================================================================
+# IDE and editors
+# =============================================================================
+
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Operating system
+# =============================================================================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =============================================================================
+# Temporary files
+# =============================================================================
+
+tmp/
+temp/
+*.tmp
+*.bak

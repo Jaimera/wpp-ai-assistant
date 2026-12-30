@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": ["node"],
+    "strict": true,
+    "noEmitOnError": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "evals/evaluators/**/*.ts",
+    "evals/datasets/seed/**/*.ts",
+    "evals/datasets/regression/**/*.ts",
+    "evals/datasets/edge-cases/**/*.ts",
+    "evals/datasets/synthetic/**/*.ts",
+    "evals/generators/**/*.ts"
+  ]
+}

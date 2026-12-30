@@ -1,0 +1,25 @@
+### Men's haircut and beard with a 17:00 finish deadline
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Sexta depois do almoço, não posso depois das 17h",
+  "service": "haircut_and_beard"
+}
+
+### Service with a duration still to be confirmed
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Sexta depois do almoço, não posso depois das 17h",
+  "service": "variable_duration"
+}
+
+### Inspect the exact 17:00 exclusion
+POST http://127.0.0.1:3000/local/evals/slot-exclusion
+Content-Type: application/json
+
+{
+  "message": "Sexta no fim da tarde, menos às 17h."
+}
