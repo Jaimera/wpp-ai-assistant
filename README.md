@@ -1,68 +1,92 @@
-# Assistente de agendamento para WhatsApp
+# WhatsApp appointment scheduling assistant
 
-Protótipo local em TypeScript, NestJS e SQLite para agendar atendimentos em uma barbearia. A API recebe uma conversa, uma data e horários candidatos. O modelo interpreta o pedido e o backend decide quais vagas oferecer. A confirmação só sai depois que o SQLite grava a reserva.
+A local prototype for booking appointments at a single-professional barbershop, built with TypeScript, NestJS and SQLite. It models a WhatsApp conversation through HTTP requests. The WhatsApp integration is planned.
 
-## Como testar
+The model interprets Brazilian Portuguese messages. The backend checks the customer's constraints, ranks available slots and decides whether a booking can proceed. Customers receive a confirmation only after the booking commits or the backend retrieves a previously committed receipt.
 
-Com Node.js 24 ou superior e npm, execute os três comandos na raiz do repositório.
+## Quick start
+
+Install Git, Node.js 24 or later and npm. From a fresh clone, run these commands in the repository root.
 
 ```bash
+git clone --branch master https://github.com/Jaimera/wpp-ai-assistant.git
+cd wpp-ai-assistant
 npm ci
 npm run eval:seed
 npm run eval:regression
 ```
 
-`npm ci` instala as versões do lockfile. Os dois scripts de avaliação compilam o projeto e executam exemplos sintéticos com interpretação simulada. Eles dispensam `.env`, credenciais, banco prévio e chamadas externas.
+`npm ci` installs the dependencies pinned in the lockfile. Both evaluation commands compile the project and run synthetic cases with simulated model responses. They require no `.env` file, API credentials, running server or existing database.
 
-| Comando | O que verifica | Resultado esperado |
+| Command | What it checks | Expected result |
 | --- | --- | --- |
-| `npm run eval:seed` | Restrições de horário, duração do serviço, escolha entre opções e ordenação das vagas. | 24 testes aprovados |
-| `npm run eval:regression` | Aceite, conflitos de reserva, bloqueios e confirmação após o commit. Inclui quatro cenários SQL em memória. | 19 testes aprovados |
+| `npm run eval:seed` | Time exclusions, service duration, slot ranking and choices across conversation turns | 24 passing tests |
+| `npm run eval:regression` | Acceptance, booking conflicts, temporary holds and confirmation after commit, including four SQL fixtures loaded into memory | 19 passing tests |
 
-Uma divergência encerra o comando com código diferente de zero. O [guia de Evals](evals/README.md) detalha os casos e os modos de avaliação com modelo real.
+A failed assertion in either suite produces a nonzero exit code. These results measure the scheduling logic under controlled inputs. The [evaluation guide](evals/README.md) describes the datasets and live model checks in Portuguese.
 
-## Demonstração HTTP
+## Try the HTTP smoke test
 
-Execute `npm run smoke` para testar duas instâncias locais com transporte da OpenAI simulado e um arquivo SQLite temporário compartilhado.
+```bash
+npm run smoke
+```
 
-Um dos cenários interrompe a conexão depois que a primeira instância grava a reserva. A segunda recebe o mesmo pedido, recupera o recibo e confirma que existe uma única reserva. [Teste de recuperação após perda da resposta](src/smoke/app.smoke.ts)
+The test starts two NestJS instances on temporary loopback ports, simulates the OpenAI transport and shares a temporary SQLite file. Expect 10 passing tests, including the parent test.
 
-## Execução HTTP
+In the [lost-response scenario](src/smoke/app.smoke.ts#L303), the first instance commits a booking and drops the connection before returning the receipt. The second instance receives the same request, retrieves the receipt without another model call and verifies that the database contains exactly one booking.
 
-Execute `npm start` e consulte `http://127.0.0.1:3000/`. Para testar as rotas de agendamento, copie [.env.example](.env.example) para `.env`, configure a chave e um modelo disponível na sua conta e reinicie. Use apenas exemplos sintéticos. Os arquivos em [requests](requests/) usam a porta padrão.
+## Run the local server
 
-| Rota | Comportamento |
+```bash
+npm start
+```
+
+Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) or run the following command in another terminal.
+
+```bash
+curl -i http://127.0.0.1:3000/
+```
+
+Expect HTTP 200 and `Hello, world!`. Press Ctrl+C to stop the server. The server creates its SQLite database on startup.
+
+For the scheduling examples, copy [.env.example](.env.example) to `.env`, set `OPENAI_API_KEY` and choose an available model in `OPENAI_MODEL`. Restart the server and use the synthetic requests in [requests/](requests/). They assume port 3000. New scheduling requests call OpenAI and may incur charges.
+
+| Route | Behavior |
 | --- | --- |
-| `GET /` | Verifica a inicialização sem serviço externo. |
-| `POST /local/evals/slot-exclusion` | Interpreta restrições e escolhe opções. Com data e identificador de cliente, pode gravar bloqueios. |
-| `POST /local/bookings` | Revalida o intervalo na escrita. Repetir o mesmo pedido recupera o recibo. Reutilizar o identificador com outro pedido gera conflito. |
+| `GET /` | Checks startup without an external provider. |
+| `POST /local/evals/slot-exclusion` | Interprets constraints and offers up to two slots. With a date and customer ID, it can write temporary holds. |
+| `POST /local/bookings` | Rechecks availability inside the write transaction. A successful booking returns HTTP 201 and `Agendado`. A conflicting booking returns HTTP 409. |
 
-| Variável | Uso |
+### Configuration
+
+| Variable | Purpose |
 | --- | --- |
-| `PORT` | Porta local, padrão 3000. |
-| `BOOKINGS_DB_PATH` | Arquivo SQLite, padrão `.data/bookings.sqlite`. Mantenha o banco fora do Git. |
-| `BOOKING_HOLD_HOURS` | Duração positiva dos bloqueios, padrão 4 horas. |
-| `OPENAI_API_KEY` | Necessária para interpretação real e Evals live. |
-| `OPENAI_MODEL` | Modelo da Responses API com suporte a Structured Outputs. Confirme o acesso antes de usar o valor de exemplo. |
-| `LLM_CONVERSATION_ENABLED` | Ativa a seleção de uma resposta aprovada na rota de Eval quando definida como `true`. Padrão `false`. |
-| `LANGSMITH_API_KEY`, `LANGSMITH_AGENT_ID` | Chave e identificador para tracing sintético opcional. O agente padrão é `wpp-ai-assistant`. |
-| `LANGSMITH_AGENT_ENVIRONMENT` | Use `local` no cadastro do agente. O código fixa esse ambiente ao criar o endereço da trace. |
-| `LANGSMITH_ENDPOINT`, `LANGSMITH_WORKSPACE_ID` | Configuração opcional do SDK para a região e o workspace. |
+| `PORT` | Loopback port, default `3000`. |
+| `BOOKINGS_DB_PATH` | Writable SQLite file, default `.data/bookings.sqlite`. |
+| `BOOKING_HOLD_HOURS` | Positive hold duration in hours, default `4`. |
+| `OPENAI_API_KEY` | Required for live interpretation and model evaluations. |
+| `OPENAI_MODEL` | A Responses API model with Structured Outputs support. Check availability in your account. |
+| `LLM_CONVERSATION_ENABLED` | Set to `true` to let the model choose among approved replies on the evaluation route. Default `false`. |
+| `LANGSMITH_API_KEY`, `LANGSMITH_AGENT_ID` | Optional tracing credentials and agent ID. The default agent ID is `wpp-ai-assistant`. |
+| `LANGSMITH_AGENT_ENVIRONMENT` | Register the agent under `local`. The tracing code currently uses that environment explicitly. |
+| `LANGSMITH_ENDPOINT`, `LANGSMITH_WORKSPACE_ID` | Optional SDK settings for the region and workspace. |
 
-Os scripts `smoke:live`, `eval:offers:live`, `eval:conversation:live` e `eval:openai` fazem chamadas reais à OpenAI. `eval:conversation:trace` também envia entradas, respostas e decisões sintéticas ao LangSmith. Consulte o [protocolo de avaliação](evals/README.md) antes de executar esses modos.
+`smoke:live`, `eval:offers:live`, `eval:conversation:live` and `eval:openai` call OpenAI. `eval:conversation:trace` also sends synthetic inputs, replies and decisions to LangSmith. Use synthetic data throughout.
 
-## Garantias e limites
+## Guarantees and limitations
 
-O modelo interpreta a linguagem natural. O domínio aplica restrições, duração e prioridade de encaixe. A redação opcional escolhe uma variante aprovada. O SQLite usa `BEGIN IMMEDIATE` para serializar a verificação e a escrita no mesmo arquivo. A chamada ao modelo ocorre fora da transação.
+- **Booking conflicts.** SQLite uses `BEGIN IMMEDIATE` to serialize the final availability check and write for callers sharing the same file. Model calls happen outside the transaction. Adjacent appointments can share an end and start time.
+- **Retries.** Repeating a committed request with the same `requestId` and matching request fingerprint returns its saved receipt. Reusing the ID with a different fingerprint returns `409 idempotency_conflict`.
+- **Trust.** The local caller supplies the conversation history, identity and candidate times. The server assumes a trusted test environment. Authentication, proof of offer delivery, human takeover and production deployment remain future work.
+- **Intent.** The backend checks time references and availability. An incorrect model interpretation can still turn a hesitant or negative reply into a booking. The current tests cover a limited set of expressions.
+- **Evaluation coverage.** Eight [pending acceptance cases](evals/datasets/edge-cases/offer-acceptance-cases.ts) run as `todo` in `npm run eval` and `npm run eval:offers`. Those commands can exit successfully despite discrepancies. The live acceptance examples overlap with the prompt examples, so they provide regression evidence for familiar inputs.
 
-O histórico e os identificadores vêm do pedido local. As rotas pressupõem um ambiente de teste confiável. A integração com WhatsApp, a autenticação, a prova de entrega, a retomada após intervenção humana e a operação em produção dependem de trabalho futuro.
+## Project documentation
 
-Os oito [casos de aceite pendentes](evals/datasets/edge-cases/offer-acceptance-cases.ts) aparecem como `todo` em `npm run eval` e `npm run eval:offers`. Esses comandos podem retornar sucesso mesmo com divergências nesses casos. A regressão executa os casos validados e falha se algum deles divergir.
+The supporting documents are in Portuguese.
 
-## Documentação
-
-- [Glossário](GLOSSARY.md) e [políticas em validação](docs/politicas-do-piloto.md).
-- [ADRs](docs/adr/README.md) e [estratégia de tecnologia](docs/architecture/technology-strategy.md). O ADR 0001 tem status em aberto. Os ADRs 0002 e 0003 são propostas.
-- [Planejamento](docs/planning/README.md) e [rastreabilidade](docs/planning/03-rastreabilidade.md).
-- [OpenSpec](openspec/changes/revisar-publicacao-do-portfolio/proposal.md) com tarefas abertas para a revisão de publicação.
-- [Fluxo de engenharia](docs/engineering/multi-agent-team.md) com os perfis Codex e a skill `run-team`.
+- [Domain glossary](GLOSSARY.md) and [pilot policies awaiting validation](docs/politicas-do-piloto.md)
+- [Architecture decisions](docs/adr/README.md) and [technology strategy](docs/architecture/technology-strategy.md). ADR 0001 has no declared status. ADRs 0002 and 0003 are proposals.
+- [Roadmap](docs/planning/README.md) and [requirements traceability](docs/planning/03-rastreabilidade.md)
+- [OpenSpec publication review proposal](openspec/changes/revisar-publicacao-do-portfolio/proposal.md) with open tasks
+- [Engineering workflow](docs/engineering/multi-agent-team.md) for the Codex roles and `run-team` skill
