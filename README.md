@@ -4,6 +4,12 @@ A local prototype for booking appointments at a single-professional barbershop, 
 
 The model interprets Brazilian Portuguese messages. The backend checks the customer's constraints, ranks available slots and decides whether a booking can proceed. Customers receive a confirmation only after the booking commits or the backend retrieves a previously committed receipt.
 
+## Booking workflow
+
+[![Two HTTP requests take a conversation from slot offers to a booking. A matching retry returns the saved receipt before the model runs. A reused ID with different input, an invalid selection or an overlap returns HTTP 409.](docs/architecture/booking-workflow.svg)](docs/architecture/booking-workflow.svg)
+
+The caller sends the customer's message to `POST /local/evals/slot-exclusion`. When the customer picks a time, the caller sends the reply and the offer history to `POST /local/bookings`. SQLite checks the interval again inside the write transaction because another customer may have booked it in the meantime.
+
 ## Quick start
 
 Install Git, Node.js 24 or later and npm. From a fresh clone, run these commands in the repository root.
